@@ -1,1 +1,69 @@
-@import "@juanie/ui/styles";
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* 防止页面闪烁的初始样式 */
+:root {
+  /* 默认浅色主题变量 - 使用原始 OKLCH 三元组 */
+  --color-background: 1 0 0;
+  --color-foreground: 0.2 0.013 20.5;
+  --color-border: 0.9216 0.0196 264.05;
+  --color-card: 1 0 0;
+  --color-card-foreground: 0.2 0.013 20.5;
+  --radius: 0.5rem;
+}
+
+/* 基础样式 */
+* {
+  border-color: oklch(var(--color-border));
+}
+
+body {
+  background-color: oklch(var(--color-background));
+  color: oklch(var(--color-foreground));
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* 主题切换动画 */
+*,
+*::before,
+*::after {
+  transition: 
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease,
+    opacity 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* 禁用动画的元素 */
+.no-theme-transition,
+.no-theme-transition *,
+.no-theme-transition *::before,
+.no-theme-transition *::after {
+  transition: none !important;
+}
+
+/* 主题预览容器 */
+.theme-preview {
+  border-radius: var(--radius);
+  border: 1px solid oklch(var(--color-border));
+  background: oklch(var(--color-card));
+  color: oklch(var(--color-card-foreground));
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+/* 响应式设计 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

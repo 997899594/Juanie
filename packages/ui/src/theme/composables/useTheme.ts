@@ -1,299 +1,351 @@
-/**
- * 现代化主题管理 Composable
- */
-import { usePreferredColorScheme, useStorage } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
-import type { ThemeMode, ThemePackage, ThemePreset } from '../types'
+import { computed, readonly, ref, watch } from 'vue'
+import type { ThemeConfig, ThemeMode } from '../types'
+import { mergeThemeConfig } from '../utils/config-merger'
+import { generateThemeCSS } from '../utils/css-generator'
+import { ModernThemeApplier } from '../utils/theme-applier'
+import { themeLoader } from '../utils/theme-loader'
+import { validateThemeConfig, validateThemePackage } from '../utils/theme-validator'
+
+// 全局状态 - 🚀 热更新测试中！
+const currentTheme = ref<string>('default')
+const currentMode = ref<ThemeMode>('light')
+const customThemes = ref<Map<string, ThemeConfig>>(new Map())
+
+// 创建现代化主题应用器实例
+const themeApplier = new ModernThemeApplier({
+  enableTransitions: true,
+  transitionDuration: '300ms',
+  enableSystemTheme: true,
+})
 
 export function useTheme() {
-  console.log('🎯 useTheme initialized - 2025 Optimized')
+  console.log('useTheme initialized')
 
-  // 🎯 核心状态
-  const customThemes = useStorage<ThemePreset[]>('custom-themes', [])
-  const currentPreset = useStorage<string>('theme-preset', 'default')
-  const currentMode = useStorage<ThemeMode>('theme-mode', 'system')
+  // 确保所有主题都注册到应用器
+  const registerThemesToApplier = () => {
+    // 注册内置主题
+    const registeredThemes = themeLoader.getRegisteredThemes()
+    registeredThemes.forEach((preset) => {
+      const config = themeLoader.createThemeConfig(preset)
+      themeApplier.registerTheme(config)
+    })
 
-  // 🎯 系统偏好
-  const systemPreference = usePreferredColorScheme()
+    // 注册自定义主题
+    customThemes.value.forEach((config) => {
+      themeApplier.registerTheme(config)
+    })
+  }
 
-  // 🎯 计算属性
-  const resolvedMode = computed<'light' | 'dark'>(() => {
-    if (currentMode.value === 'system') {
-      return systemPreference.value === 'dark' ? 'dark' : 'light'
-    }
-    return currentMode.value
+  // 初始化时注册所有主题
+  registerThemesToApplier()
+
+  // 计算属性
+  const isDark = computed(() => currentMode.value === 'dark')
+  const isLight = computed(() => currentMode.value === 'light')
+
+  const availableThemes = computed(() => {
+    const builtInThemes = Array.from(themeLoader.getRegisteredThemes().keys())
+    const customThemeIds = Array.from(customThemes.value.keys())
+    return [...builtInThemes, ...customThemeIds]
   })
 
-  const isDark = computed(() => resolvedMode.value === 'dark')
-  const isLoading = ref(false)
-  const error = ref<string | null>(null)
-
-  // 🎯 智能主题应用
-  const applyCustomTheme = (theme: ThemePreset) => {
-    console.log('🎨 Applying custom theme:', theme.name)
-
-    const root = document.documentElement
-    const variant = resolvedMode.value === 'dark' ? theme.variants.dark : theme.variants.light
-    const colors = variant?.colors
-
-    if (colors) {
-      Object.entries(colors).forEach(([key, value]) => {
-        const cssVar = `--color-${key}`
-        const cssValue =
-          typeof value === 'string' && value.includes('oklch') ? value : `oklch(${value})`
-        root.style.setProperty(cssVar, cssValue)
-      })
-
-      root.setAttribute('data-theme', theme.id)
-      console.log('🎉 Custom theme applied successfully')
-    }
-  }
-
-  // 🎯 核心方法
-  const setTheme = (themeId: string) => {
-    console.log('🎯 setTheme:', themeId)
-
-    if (!themeId) {
-      console.warn('⚠️ setTheme: themeId is required')
-      return
+  const currentThemeConfig = computed(() => {
+    // 优先从自定义主题中查找
+    if (customThemes.value.has(currentTheme.value)) {
+      return customThemes.value.get(currentTheme.value)!
     }
 
-    currentPreset.value = themeId
+    // 从内置主题中查找
+    const preset = themeLoader.getTheme(currentTheme.value)
+    return preset ? themeLoader.createThemeConfig(preset) : null
+  })
 
-    // 智能判断主题类型
-    if (themeId.startsWith('custom-') || themeId.startsWith('inline-')) {
-      const customTheme = customThemes.value.find((t) => t.id === themeId)
-      if (customTheme) {
-        applyCustomTheme(customTheme)
-      }
-    } else {
-      // 内置主题通过 CSS 切换
-      document.documentElement.setAttribute('data-theme', themeId)
-    }
-  }
-
-  const createCustomTheme = (baseThemeId: string, customName: string): string => {
-    console.log('🎯 createCustomTheme:', { baseThemeId, customName })
-
-    if (!baseThemeId || !customName?.trim()) {
-      throw new Error('baseThemeId 和 customName 都是必需的')
-    }
-
-    const newTheme: ThemePreset = {
-      id: `custom-${Date.now()}`,
-      name: customName.trim(),
-      description: `基于 ${baseThemeId} 的自定义主题`,
-      source: 'custom',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      variants: {
-        light: {
-          id: `custom-${Date.now()}-light`,
-          name: `${customName} 浅色`,
-          colors: {
-            // 基于基础主题的颜色
-            background: '100% 0 0',
-            foreground: '15% 0.02 260',
-            card: '100% 0 0',
-            'card-foreground': '15% 0.02 260',
-            popover: '100% 0 0',
-            'popover-foreground': '15% 0.02 260',
-            primary: '68% 0.4 340',
-            'primary-foreground': '100% 0 0',
-            secondary: '98% 0.02 340',
-            'secondary-foreground': '15% 0.02 260',
-            muted: '97% 0.01 260',
-            'muted-foreground': '45% 0.02 260',
-            accent: '95% 0.05 340',
-            'accent-foreground': '15% 0.02 260',
-            destructive: '55% 0.8 15',
-            'destructive-foreground': '100% 0 0',
-            success: '50% 0.6 140',
-            'success-foreground': '100% 0 0',
-            warning: '60% 0.8 45',
-            'warning-foreground': '15% 0.02 260',
-            info: '55% 0.7 200',
-            'info-foreground': '100% 0 0',
-            border: '94% 0.02 340',
-            input: '94% 0.02 340',
-            ring: '68% 0.4 340',
-          },
-        },
-        dark: {
-          id: `custom-${Date.now()}-dark`,
-          name: `${customName} 深色`,
-          colors: {
-            background: '8% 0.01 260',
-            foreground: '95% 0.01 260',
-            card: '12% 0.01 260',
-            'card-foreground': '95% 0.01 260',
-            popover: '8% 0.01 260',
-            'popover-foreground': '95% 0.01 260',
-            primary: '72% 0.45 340',
-            'primary-foreground': '8% 0.01 260',
-            secondary: '18% 0.02 260',
-            'secondary-foreground': '95% 0.01 260',
-            muted: '18% 0.02 260',
-            'muted-foreground': '70% 0.02 260',
-            accent: '25% 0.05 340',
-            'accent-foreground': '95% 0.01 260',
-            destructive: '50% 0.7 15',
-            'destructive-foreground': '95% 0.01 260',
-            success: '45% 0.5 140',
-            'success-foreground': '95% 0.01 260',
-            warning: '55% 0.7 45',
-            'warning-foreground': '8% 0.01 260',
-            info: '50% 0.6 200',
-            'info-foreground': '95% 0.01 260',
-            border: '25% 0.02 260',
-            input: '25% 0.02 260',
-            ring: '72% 0.45 340',
-          },
-        },
-      },
-    }
-
-    customThemes.value = [...customThemes.value, newTheme]
-    console.log('✅ Theme created:', newTheme.id)
-
-    return newTheme.id
-  }
-
-  const exportThemeAsFile = (): boolean => {
-    try {
-      console.log('🎯 exportThemeAsFile')
-
-      const themePackage: ThemePackage = {
-        meta: {
-          name: '导出的主题包',
-          version: '1.0.0',
-          author: 'Juanie UI 2025',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        themes: customThemes.value,
-      }
-
-      const blob = new Blob([JSON.stringify(themePackage, null, 2)], {
-        type: 'application/json',
-      })
-
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `themes-${Date.now()}.json`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-
-      console.log('✅ Theme exported')
-      return true
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : String(err)
-      console.error('❌ Export failed:', errorMessage)
-      error.value = `导出失败: ${errorMessage}`
-      return false
-    }
-  }
-
-  const importThemeFromFile = async (file: File): Promise<boolean> => {
-    console.log('🎯 importThemeFromFile:', file.name)
-
-    try {
-      const text = await file.text()
-      const data = JSON.parse(text) as ThemePackage
-
-      if (data.themes && Array.isArray(data.themes)) {
-        // 验证主题数据结构
-        const validThemes = data.themes.filter((theme) => theme.id && theme.name && theme.variants)
-
-        if (validThemes.length > 0) {
-          customThemes.value = [...customThemes.value, ...validThemes]
-          console.log('✅ Themes imported:', validThemes.length)
-          return true
-        } else {
-          throw new Error('没有找到有效的主题数据')
-        }
-      } else {
-        throw new Error('文件格式不正确')
-      }
-    } catch (e) {
-      const errorMessage = e instanceof Error ? e.message : String(e)
-      console.error('❌ Import failed:', errorMessage)
-      error.value = `导入失败: ${errorMessage}`
-      return false
-    }
-  }
-
-  const deleteCustomTheme = (themeId: string): boolean => {
-    console.log('🗑️ deleteCustomTheme:', themeId)
-
-    if (!themeId) {
-      console.warn('⚠️ deleteCustomTheme: themeId is required')
-      return false
-    }
-
-    const initialLength = customThemes.value.length
-    customThemes.value = customThemes.value.filter((t) => t.id !== themeId)
-
-    const deleted = customThemes.value.length < initialLength
-    if (deleted && currentPreset.value === themeId) {
-      // 如果删除的是当前主题，切换到默认主题
-      setTheme('default')
-    }
-
-    return deleted
-  }
-
-  const toggleMode = () => {
-    const modes: ThemeMode[] = ['light', 'dark', 'system']
-    const currentIndex = modes.indexOf(currentMode.value)
-    const nextIndex = (currentIndex + 1) % modes.length
-    currentMode.value = modes[nextIndex]
-    console.log('🌙 toggleMode:', currentMode.value)
-  }
-
-  const clearError = () => {
-    error.value = null
-  }
-
-  // 🎯 监听主题变化并自动应用
+  // 监听主题和模式变化，自动应用
   watch(
-    [currentPreset, resolvedMode],
-    ([newPreset, newMode], [oldPreset, oldMode]) => {
-      if (newPreset !== oldPreset || newMode !== oldMode) {
-        console.log('Theme changed:', {
-          preset: { old: oldPreset, new: newPreset },
-          mode: { old: oldMode, new: newMode },
-        })
-        setTheme(newPreset)
+    [currentTheme, currentMode, currentThemeConfig],
+    ([theme, mode, config]) => {
+      console.log('Theme watch triggered:', { theme, mode, config })
+      if (config) {
+        console.log('Applying theme config:', config.id)
+        themeApplier.applyTheme(config, mode)
+      } else {
+        console.warn('No theme config found for theme:', theme)
       }
     },
     { immediate: true },
   )
 
-  console.log('✅ useTheme setup complete - 2025 Optimized')
+  /**
+   * 设置主题
+   */
+  const setTheme = (themeId: string) => {
+    if (availableThemes.value.includes(themeId)) {
+      currentTheme.value = themeId
+
+      // 保存到 localStorage
+      localStorage.setItem('theme', themeId)
+    } else {
+      console.warn(`Theme "${themeId}" not found`)
+    }
+  }
+
+  /**
+   * 切换模式
+   */
+  const toggleMode = () => {
+    currentMode.value = currentMode.value === 'light' ? 'dark' : 'light'
+    localStorage.setItem('theme-mode', currentMode.value)
+  }
+
+  /**
+   * 设置模式
+   */
+  const setMode = (mode: ThemeMode) => {
+    currentMode.value = mode
+    localStorage.setItem('theme-mode', mode)
+  }
+
+  /**
+   * 创建自定义主题
+   */
+  const createCustomTheme = (
+    id: string,
+    name: string,
+    baseTheme: string = 'default',
+    customizations: Partial<ThemeConfig> = {},
+  ) => {
+    try {
+      // 获取基础主题配置
+      let baseConfig: ThemeConfig
+
+      if (customThemes.value.has(baseTheme)) {
+        baseConfig = customThemes.value.get(baseTheme)!
+      } else {
+        const preset = themeLoader.getTheme(baseTheme)
+        if (!preset) {
+          throw new Error(`Base theme "${baseTheme}" not found`)
+        }
+        baseConfig = themeLoader.createThemeConfig(preset)
+      }
+
+      // 合并配置
+      const newThemeConfig = mergeThemeConfig(baseConfig, {
+        id,
+        name,
+        description: `Custom theme based on ${baseTheme}`,
+        ...customizations,
+        customProperties: {
+          '--theme-name': id,
+          '--theme-type': 'custom',
+          ...customizations.customProperties,
+        },
+      })
+
+      // 验证配置（使用新的验证器函数返回 ValidationResult）
+      const validationResult = validateThemeConfig(newThemeConfig)
+      if (!validationResult.isValid) {
+        const messages = validationResult.errors.map((e) => `${e.field}: ${e.message}`)
+        throw new Error(`Invalid theme configuration: ${messages.join(', ')}`)
+      }
+
+      // 保存自定义主题
+      customThemes.value.set(id, newThemeConfig)
+      saveCustomThemesToStorage()
+
+      return newThemeConfig
+    } catch (error) {
+      console.error('Failed to create custom theme:', error)
+      throw error
+    }
+  }
+
+  /**
+   * 删除自定义主题
+   */
+  const deleteCustomTheme = (themeId: string) => {
+    if (customThemes.value.has(themeId)) {
+      customThemes.value.delete(themeId)
+      saveCustomThemesToStorage()
+
+      // 如果删除的是当前主题，切换到默认主题
+      if (currentTheme.value === themeId) {
+        setTheme('default')
+      }
+
+      return true
+    }
+    return false
+  }
+
+  /**
+   * 导出主题为文件
+   */
+  const exportThemeAsFile = (themeId: string) => {
+    const config =
+      customThemes.value.get(themeId) ||
+      (themeLoader.getTheme(themeId)
+        ? themeLoader.createThemeConfig(themeLoader.getTheme(themeId)!)
+        : null)
+
+    if (!config) {
+      throw new Error(`Theme "${themeId}" not found`)
+    }
+
+    const themePackage = {
+      version: '1.0.0',
+      theme: config,
+      metadata: {
+        exportedAt: new Date().toISOString(),
+        exportedBy: 'Juanie Theme System',
+      },
+    }
+
+    const blob = new Blob([JSON.stringify(themePackage, null, 2)], {
+      type: 'application/json',
+    })
+
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${themeId}-theme.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
+  /**
+   * 从文件导入主题
+   */
+  const importThemeFromFile = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+
+      reader.onload = (e) => {
+        try {
+          const content = e.target?.result as string
+          const themePackage = JSON.parse(content)
+
+          // 验证主题包（使用新的验证器函数返回 ValidationResult）
+          const packageValidationResult = validateThemePackage(themePackage)
+          if (!packageValidationResult.isValid) {
+            const messages = packageValidationResult.errors.map((e) => `${e.field}: ${e.message}`)
+            throw new Error(`Invalid theme package format: ${messages.join(', ')}`)
+          }
+
+          const { theme } = themePackage
+          const themeId = theme.id || `imported-${Date.now()}`
+
+          // 确保主题 ID 唯一
+          let finalThemeId = themeId
+          let counter = 1
+          while (customThemes.value.has(finalThemeId) || themeLoader.isBuiltInTheme(finalThemeId)) {
+            finalThemeId = `${themeId}-${counter}`
+            counter++
+          }
+
+          // 更新主题配置
+          const finalTheme = {
+            ...theme,
+            id: finalThemeId,
+            customProperties: {
+              '--theme-name': finalThemeId,
+              '--theme-type': 'custom',
+              ...theme.customProperties,
+            },
+          }
+
+          // 保存主题
+          customThemes.value.set(finalThemeId, finalTheme)
+          saveCustomThemesToStorage()
+
+          resolve(finalThemeId)
+        } catch (error) {
+          reject(
+            new Error(
+              `Failed to import theme: ${error instanceof Error ? error.message : 'Unknown error'}`,
+            ),
+          )
+        }
+      }
+
+      reader.onerror = () => {
+        reject(new Error('Failed to read file'))
+      }
+
+      reader.readAsText(file)
+    })
+  }
+
+  /**
+   * 生成主题 CSS
+   */
+  const generateThemeCSSString = (themeId: string, mode?: ThemeMode) => {
+    const config = currentThemeConfig.value
+    if (!config) {
+      throw new Error(`Theme "${themeId}" not found`)
+    }
+
+    return generateThemeCSS(config, mode)
+  }
+
+  // 私有方法：保存自定义主题到 localStorage
+  const saveCustomThemesToStorage = () => {
+    const themesData = Object.fromEntries(customThemes.value)
+    localStorage.setItem('custom-themes', JSON.stringify(themesData))
+  }
+
+  // 私有方法：从 localStorage 加载自定义主题
+  const loadCustomThemesFromStorage = () => {
+    try {
+      const stored = localStorage.getItem('custom-themes')
+      if (stored) {
+        const themesData = JSON.parse(stored)
+        customThemes.value = new Map(Object.entries(themesData))
+      }
+    } catch (error) {
+      console.warn('Failed to load custom themes from storage:', error)
+    }
+  }
+
+  // 私有方法：从 localStorage 加载主题设置
+  const loadThemeSettings = () => {
+    const savedTheme = localStorage.getItem('theme')
+    const savedMode = localStorage.getItem('theme-mode') as ThemeMode
+
+    if (savedTheme && availableThemes.value.includes(savedTheme)) {
+      currentTheme.value = savedTheme
+    }
+
+    if (savedMode && ['light', 'dark'].includes(savedMode)) {
+      currentMode.value = savedMode
+    }
+  }
+
+  // 初始化
+  loadCustomThemesFromStorage()
+  loadThemeSettings()
 
   return {
     // 状态
-    customThemes,
-    currentPreset,
-    currentMode,
-    resolvedMode,
+    currentTheme: readonly(currentTheme),
+    currentMode: readonly(currentMode),
+    customThemes: readonly(customThemes),
+
+    // 计算属性
     isDark,
-    isLoading,
-    error,
+    isLight,
+    availableThemes,
+    currentThemeConfig,
 
     // 方法
     setTheme,
     toggleMode,
-    clearError,
+    setMode,
     createCustomTheme,
+    deleteCustomTheme,
     exportThemeAsFile,
     importThemeFromFile,
-    deleteCustomTheme,
+    generateThemeCSS: generateThemeCSSString,
   }
 }
-
-export type UseThemeReturn = ReturnType<typeof useTheme>

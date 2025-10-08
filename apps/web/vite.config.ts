@@ -21,7 +21,6 @@ export default createAppConfig({
     'utils-vendor': ['@vueuse/core', 'lodash-es', 'dayjs'],
     'charts-vendor': ['echarts'],
   },
-  // 🎯 移除 @juanie/ui，让它使用源码
   optimizeDepsInclude: [
     'vue',
     'vue-router',

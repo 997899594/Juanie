@@ -6,7 +6,15 @@ vue
 </template>
 
 <script setup lang="ts">
-// 简化的 App 组件，移除所有主题相关代码
+import { onMounted } from 'vue'
+import { useTheme } from '@juanie/ui'
+
+// 初始化主题系统
+const { currentTheme, currentMode } = useTheme()
+
+onMounted(() => {
+  console.log('App mounted, current theme:', currentTheme.value, 'mode:', currentMode.value)
+})
 </script>
 
 

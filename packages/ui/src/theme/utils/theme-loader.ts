@@ -1,57 +1,83 @@
-import { bilibiliTheme } from '../presets/bilibili'
-import { defaultTheme } from '../presets/default'
-import { notionTheme } from '../presets/notion'
-import type { ThemePreset } from '../types'
+import type { ThemeLoader as IThemeLoader, ThemeConfig, ThemePreset } from '../types'
 
-// 注册的主题
-const registeredThemes = new Map<string, ThemePreset>()
+class ThemeLoaderImpl implements IThemeLoader {
+  private themes = new Map<string, ThemePreset>()
 
-// 🎯 内置主题列表
-const BUILTIN_THEMES = ['default', 'bilibili', 'notion']
-
-// 🎯 确保主题正确注册
-export function registerAllThemes() {
-  registeredThemes.set('default', defaultTheme)
-  registeredThemes.set('bilibili', bilibiliTheme)
-  registeredThemes.set('notion', notionTheme)
-
-  console.log('Registered themes:', Array.from(registeredThemes.keys()))
-}
-
-/**
- * 注册主题
- */
-export function registerTheme(theme: ThemePreset) {
-  registeredThemes.set(theme.id, theme)
-}
-
-/**
- * 获取所有注册的主题
- */
-export function getRegisteredThemes(): ThemePreset[] {
-  return Array.from(registeredThemes.values())
-}
-
-/**
- * 加载主题预设
- */
-export function loadThemePreset(themeId: string): ThemePreset | null {
-  const theme = registeredThemes.get(themeId)
-  if (!theme) {
-    console.warn(
-      `Theme "${themeId}" not found. Available themes:`,
-      Array.from(registeredThemes.keys()),
-    )
+  /**
+   * 注册主题预设
+   */
+  registerTheme(preset: ThemePreset): void {
+    this.themes.set(preset.id, preset)
   }
-  return theme || null
+
+  /**
+   * 获取主题预设
+   */
+  getTheme(id: string): ThemePreset | undefined {
+    return this.themes.get(id)
+  }
+
+  /**
+   * 获取所有注册的主题
+   */
+  getRegisteredThemes(): Map<string, ThemePreset> {
+    return new Map(this.themes)
+  }
+
+  /**
+   * 检查是否为内置主题
+   */
+  isBuiltInTheme(id: string): boolean {
+    return this.themes.has(id)
+  }
+
+  /**
+   * 从预设创建主题配置
+   */
+  createThemeConfig(preset: ThemePreset): ThemeConfig {
+    return {
+      id: preset.id,
+      name: preset.name,
+      description: preset.description,
+      colors: preset.colors,
+      tokens: preset.tokens,
+      customProperties: preset.customProperties ?? {},
+      styles: preset.styles ?? {},
+    }
+  }
+
+  /**
+   * 批量注册主题
+   */
+  registerThemes(presets: ThemePreset[]): void {
+    presets.map((preset) => this.registerTheme(preset))
+  }
+
+  /**
+   * 移除主题
+   */
+  unregisterTheme(id: string): boolean {
+    return this.themes.delete(id)
+  }
+
+  /**
+   * 清除所有主题
+   */
+  clearThemes(): void {
+    this.themes.clear()
+  }
+
+  /**
+   * 获取主题列表
+   */
+  getThemeList(): Array<{ id: string; name: string; description: string }> {
+    return Array.from(this.themes.values()).map((theme) => ({
+      id: theme.id,
+      name: theme.name,
+      description: theme.description,
+    }))
+  }
 }
 
-/**
- * 🎯 判断是否为内置主题
- */
-export function isBuiltinTheme(themeId: string): boolean {
-  return BUILTIN_THEMES.includes(themeId)
-}
-
-// 🎯 立即注册所有主题
-registerAllThemes()
+// 单例实例
+export const themeLoader = new ThemeLoaderImpl()

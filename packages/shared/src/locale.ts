@@ -1,3 +1,4 @@
+// 🚀 国际化模块 - 热更新测试中！
 export type LocaleKey = 'en' | 'zhCN'
 
 export interface LocaleMessage {

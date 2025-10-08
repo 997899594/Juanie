@@ -10,13 +10,10 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "preview": "turbo preview --parallel",
-
     "packages:build": "turbo build --filter='./packages/*'",
     "packages:dev": "turbo dev --filter='./packages/*'",
-
     "web:dev": "turbo dev --filter='@juanie/web'",
     "api:dev": "turbo dev --filter='@juanie/api'",
-
     "type-check": "turbo type-check",
     "lint": "turbo lint",
     "lint:fix": "turbo lint:fix",

@@ -1,16 +1,29 @@
-// 导入样式文件
-import './styles/globals.css'
+/**
+ * @juanie/ui - 现代化 Vue 3 组件库
+ *
+ * 基于 Vue 3 + TypeScript + Tailwind CSS 构建的高质量组件库
+ * 提供完整的设计系统和主题定制能力
+ *
+ * @version 0.0.0
+ * @author Juanie Team
+ */
 
-// 注册所有预设主题
-import { registerAllPresets } from './theme/presets'
+// 样式导出
+// import './styles/index.css'
 
-registerAllPresets()
-
-// 导出工具函数
-export { cn } from './lib/utils'
-
-// 🎯 导出主题系统
+// 📦 组件导出
+export * from './components'
+// 🎯 组合式函数导出
+export * from './composables'
+// 📊 常量导出
+export * from './constants'
+// 🎨 主题系统导出
 export * from './theme'
-export type { UseThemeReturn } from './theme/composables/useTheme'
-// 🎯 确保 useTheme 被正确导出
-export { useTheme } from './theme/composables/useTheme'
+
+// 📋 类型定义导出
+export * from './types'
+// 🔧 工具函数导出
+export * from './utils'
+
+// 版本信息
+export const version = '0.0.0'

@@ -8,7 +8,8 @@
   "files": {
     "ignoreUnknown": false,
     "includes": [
-      "**/*.{js,jsx,ts,tsx,vue,json,md}",
+      "**/*.{js,jsx,ts,tsx,json,md}",
+      "!**/*.vue",
       "!node_modules",
       "!dist",
       "!.next",
@@ -56,16 +57,5 @@
       }
     }
   },
-  "overrides": [
-    {
-      "includes": ["**/*.vue"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noUnusedVariables": "off"
-          }
-        }
-      }
-    }
-  ]
+  "overrides": []
 }

@@ -1,22 +1,21 @@
-export * from './bilibili'
-export * from './default'
-export * from './notion'
+import { themeLoader } from '../utils/theme-loader'
+import { bilibiliPreset } from './bilibili'
+import { defaultPreset } from './default'
+import { notionPreset } from './notion'
 
-import { registerTheme } from '../utils/theme-loader'
-import { bilibiliTheme } from './bilibili'
-import { defaultTheme } from './default'
-import { notionTheme } from './notion'
+/**
+ * 注册所有内置主题预设
+ */
+export function registerAllPresets(): void {
+  themeLoader.registerTheme(defaultPreset)
 
-// 🎯 自动注册所有预设主题
-export function registerAllPresets() {
-  console.log('Registering all presets...')
-  registerTheme(defaultTheme)
-  registerTheme(bilibiliTheme)
-  registerTheme(notionTheme)
-  console.log('All presets registered')
+  // 这里可以添加其他预设主题
+  themeLoader.registerTheme(bilibiliPreset)
+  themeLoader.registerTheme(notionPreset)
 }
 
-// 🎯 立即执行注册
-registerAllPresets()
+// 导出所有预设
+export { defaultPreset }
 
-// todo可能废弃
+// 自动注册所有预设
+registerAllPresets()

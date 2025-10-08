@@ -15,8 +15,6 @@ export default defineNitroConfig({
   // 开发服务器配置
   devServer: {
     watch: ['src/**/*', 'routes/**/*'],
-    port: 3000,
-    host: true,
   },
 
   // 路由规则 - 缓存和CORS配置

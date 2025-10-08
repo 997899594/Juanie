@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "dev": "nitro dev",
-    "build": "tsc --noEmit && nitro build",
+    "build": "tsc --noEmit && nitro build && tsc --emitDeclarationOnly --outDir dist",
     "start": "nitro preview",
     "type-check": "tsc --noEmit --watch --preserveWatchOutput",
     "clean": "rm -rf dist .nitro .tsbuildinfo",
@@ -43,18 +43,18 @@
     "postgres": "^3.4.7",
     "reflect-metadata": "^0.2.2",
     "trpc-to-openapi": "^3.0.1",
-    "zod": "catalog:"
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "catalog:",
+    "@types/node": "^22.0.0",
     "drizzle-kit": "^0.31.5",
     "nitropack": "^2.12.6",
     "tsx": "^4.20.6",
     "typedoc": "^0.27.6",
     "typedoc-plugin-markdown": "^4.2.10",
     "typescript": "^5.9.3",
-    "vitest": "catalog:"
+    "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=22.0.0",

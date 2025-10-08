@@ -26,16 +26,27 @@ export function createLibConfig(options: LibOptions) {
       vue(),
       dts({
         insertTypesEntry: true,
-        rollupTypes: false, // 🎯 禁用以避免之前的错误
+        rollupTypes: true,
       }),
     ],
 
     // 🎯 条件设置 root
     ...(playground && {
       root: resolve(process.cwd(), 'playground'),
+      server: {
+        port: playgroundPort,
+      },
     }),
 
+    // 🎯 开发服务器配置 - 支持 watch 模式
+    server: {
+      port: playground ? playgroundPort : 5175,
+      host: true,
+    },
+
     build: {
+      // 🎯 Watch 模式配置
+      watch: process.env.NODE_ENV === 'development' ? {} : null,
       lib: {
         entry: resolve(process.cwd(), input),
         name,
@@ -44,26 +55,24 @@ export function createLibConfig(options: LibOptions) {
       },
       rollupOptions: {
         external,
+        output: {
+          globals: external.reduce(
+            (acc, dep) => {
+              acc[dep] = dep
+              return acc
+            },
+            {} as Record<string, string>,
+          ),
+        },
       },
-      sourcemap: true,
-      outDir: resolve(process.cwd(), 'dist'),
-      emptyOutDir: true,
+      outDir: 'dist',
     },
 
     resolve: {
       alias: {
         '@': resolve(process.cwd(), 'src'),
-        [`@${name.toLowerCase()}`]: resolve(process.cwd(), 'src/index.ts'),
       },
     },
-
-    // 🎯 条件设置服务器
-    ...(playground && {
-      server: {
-        port: playgroundPort,
-        open: true,
-      },
-    }),
   })
 }
 
