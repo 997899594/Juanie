@@ -430,21 +430,6 @@ function PreviewEnvironmentDialog({
   );
 }
 
-function statusToneClass(color: ActivityStatusDecoration['color']): string {
-  switch (color) {
-    case 'success':
-      return 'bg-success';
-    case 'warning':
-      return 'bg-warning';
-    case 'error':
-      return 'bg-destructive';
-    case 'info':
-      return 'bg-info';
-    default:
-      return 'bg-muted-foreground';
-  }
-}
-
 function getSchemaStateBadgeClass(status: SchemaStateStatus | null | undefined): string {
   switch (status) {
     case 'aligned':
@@ -462,58 +447,6 @@ function getSchemaStateBadgeClass(status: SchemaStateStatus | null | undefined):
     default:
       return 'border-muted-foreground/40 text-muted-foreground';
   }
-}
-
-function EnvironmentRecentActivityPanel({ items }: { items: EnvironmentRecord['recentActivity'] }) {
-  if (items.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="console-surface mb-4 rounded-2xl px-4 py-4">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <div className="text-sm font-medium">最近活动</div>
-        </div>
-      </div>
-      <div className="space-y-3">
-        {items.map((item) => (
-          <div
-            key={item.key}
-            className="console-card flex flex-col gap-3 rounded-2xl px-4 py-3 lg:flex-row lg:items-start lg:justify-between"
-          >
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">{item.kindLabel}</Badge>
-                <div className="text-sm font-medium text-foreground">{item.title}</div>
-                {item.statusDecoration && (
-                  <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span
-                      className={cn(
-                        'h-2 w-2 rounded-full',
-                        statusToneClass(item.statusDecoration.color),
-                        item.statusDecoration.pulse && 'animate-pulse'
-                      )}
-                    />
-                    <span>{item.statusDecoration.label}</span>
-                  </div>
-                )}
-                {item.createdAtLabel && (
-                  <div className="text-xs text-muted-foreground">{item.createdAtLabel}</div>
-                )}
-              </div>
-              <div className="text-sm text-muted-foreground">{item.summary}</div>
-            </div>
-            {item.href && item.actionLabel && (
-              <Button asChild variant="ghost" size="sm" className="h-8 rounded-xl px-3 lg:shrink-0">
-                <Link href={item.href}>{item.actionLabel}</Link>
-              </Button>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 function getEnvironmentPriority(environment: EnvironmentRecord): number {
@@ -1051,71 +984,7 @@ function EnvironmentCardHeader({
   );
 }
 
-function EnvironmentRuntimePanel({
-  projectId,
-  environment,
-}: {
-  projectId: string;
-  environment: EnvironmentRecord;
-}) {
-  return (
-    <div className="console-surface rounded-2xl px-4 py-4">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <div className="text-sm font-medium">环境</div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            {[environment.scopeLabel, environment.sourceLabel].filter(Boolean).join(' · ') ||
-              environment.namespace ||
-              '已部署'}
-          </div>
-        </div>
-      </div>
-
-      {environment.latestReleaseCard && (
-        <div className="console-card mt-4 rounded-2xl px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">最近发布</Badge>
-            <Badge variant="outline">{environment.latestReleaseCard.statusDecoration.label}</Badge>
-            {environment.latestReleaseCard.shortCommitSha && (
-              <code className="rounded bg-background px-2 py-1 text-[11px] font-mono">
-                {environment.latestReleaseCard.shortCommitSha}
-              </code>
-            )}
-          </div>
-          <div className="mt-2 text-sm font-medium text-foreground">
-            {environment.latestReleaseCard.title}
-          </div>
-          {environment.latestReleaseCard.createdAtLabel && (
-            <div className="mt-1 text-xs text-muted-foreground">
-              {environment.latestReleaseCard.createdAtLabel}
-            </div>
-          )}
-        </div>
-      )}
-
-      {(environment.latestReleaseCard || environment.primaryDomainUrl) && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {environment.latestReleaseCard ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/projects/${projectId}/delivery/${environment.latestReleaseCard.id}`}>
-                交付
-              </Link>
-            </Button>
-          ) : null}
-          {environment.primaryDomainUrl ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={environment.primaryDomainUrl} target="_blank" rel="noreferrer">
-                地址
-              </a>
-            </Button>
-          ) : null}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function EnvironmentDetailsPanel({
+function EnvironmentWorkspacePanel({
   projectId,
   environment,
   savingStrategy,
@@ -1138,17 +1007,22 @@ function EnvironmentDetailsPanel({
   ).length;
 
   return (
-    <div className="console-surface rounded-2xl px-4 py-4">
-      <div className="mb-4 text-sm font-medium">细节</div>
-
-      <div className="space-y-3">
-        <div className="console-card px-4 py-3 text-sm text-foreground">
+    <div className="space-y-4">
+      <div className="ui-control px-4 py-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {environment.latestReleaseCard ? (
+            <Badge variant="secondary">
+              {environment.latestReleaseCard.statusDecoration.label}
+            </Badge>
+          ) : null}
+          {environment.isProduction ? <Badge variant="outline">生产</Badge> : null}
+          {environment.isPreview ? <Badge variant="outline">预览</Badge> : null}
+        </div>
+        <div className="mt-2 text-sm text-muted-foreground">
           {[
-            [environment.scopeLabel, environment.sourceLabel].filter(Boolean).join(' · ') ||
-              '固定环境',
-            [environment.databaseStrategyLabel, environment.inheritanceLabel]
-              .filter(Boolean)
-              .join(' · ') || '默认数据库策略',
+            [environment.scopeLabel, environment.sourceLabel].filter(Boolean).join(' · '),
+            environment.branch ? `分支 ${environment.branch}` : null,
+            environment.databaseStrategyLabel,
             environment.previewLifecycle?.stateLabel ??
               environment.cleanupState?.label ??
               environment.expiryLabel,
@@ -1156,8 +1030,34 @@ function EnvironmentDetailsPanel({
             .filter(Boolean)
             .join(' · ')}
         </div>
+        {environment.platformSignals.primarySummary ? (
+          <div className="mt-3 text-sm text-foreground">
+            {environment.platformSignals.primarySummary}
+          </div>
+        ) : null}
+        {(environment.latestReleaseCard || environment.primaryDomainUrl) && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {environment.latestReleaseCard ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/projects/${projectId}/delivery/${environment.latestReleaseCard.id}`}>
+                  交付
+                </Link>
+              </Button>
+            ) : null}
+            {environment.primaryDomainUrl ? (
+              <Button asChild variant="outline" size="sm">
+                <a href={environment.primaryDomainUrl} target="_blank" rel="noreferrer">
+                  地址
+                </a>
+              </Button>
+            ) : null}
+          </div>
+        )}
+      </div>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      <div className="flex flex-wrap gap-2 text-sm">
+        <div className="text-muted-foreground">常用</div>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Link
             href={`/projects/${projectId}/environments/${environment.id}/variables`}
             className="text-muted-foreground transition-colors hover:text-foreground"
@@ -1183,47 +1083,65 @@ function EnvironmentDetailsPanel({
             数据
           </Link>
         </div>
+      </div>
 
-        <Select
-          value={environment.deploymentStrategy ?? 'rolling'}
-          onValueChange={(value: 'rolling' | 'controlled' | 'canary' | 'blue_green') =>
-            onStrategyChange(value)
-          }
-          disabled={savingStrategy || !environment.actions.canConfigureStrategy}
-        >
-          <SelectTrigger className="max-w-sm">
-            <SelectValue placeholder="选择发布策略" />
-          </SelectTrigger>
-          <SelectContent>
-            {deploymentStrategyOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {environment.actions.canConfigureStrategy ? (
+        <div className="space-y-2">
+          <div className="text-sm text-muted-foreground">发布策略</div>
+          <Select
+            value={environment.deploymentStrategy ?? 'rolling'}
+            onValueChange={(value: 'rolling' | 'controlled' | 'canary' | 'blue_green') =>
+              onStrategyChange(value)
+            }
+            disabled={savingStrategy}
+          >
+            <SelectTrigger className="max-w-sm">
+              <SelectValue placeholder="选择发布策略" />
+            </SelectTrigger>
+            <SelectContent>
+              {deploymentStrategyOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : (
+        <div className="text-sm text-muted-foreground">
+          发布策略 · {environment.strategyLabel ?? '默认策略'}
+        </div>
+      )}
 
-        {environment.databases.length > 0 && (
-          <details>
-            <summary className="cursor-pointer list-none text-sm text-muted-foreground">
-              数据库
-            </summary>
-            <div className="mt-3 space-y-3">
-              <div className="console-card px-4 py-3 text-sm text-foreground">
-                {[
-                  `直连 ${environment.databaseBindingSummary.directCount} 个`,
-                  `实际使用 ${environment.databaseBindingSummary.effectiveCount} 个`,
-                  environment.databaseBindingSummary.inheritedCount > 0
-                    ? `继承 ${environment.databaseBindingSummary.inheritedCount} 个`
-                    : null,
-                  `门禁阻塞 ${blockingCount}`,
-                  `待迁移 ${pendingCount}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </div>
-              {environment.databases.map((database) => (
-                <div key={database.id} className="console-surface rounded-2xl px-4 py-3">
+      {environment.databases.length > 0 ? (
+        <details className="ui-control-muted px-4 py-3">
+          <summary className="cursor-pointer list-none text-sm text-foreground">数据库</summary>
+          <div className="mt-3 space-y-3">
+            <div className="text-sm text-muted-foreground">
+              {[
+                `直连 ${environment.databaseBindingSummary.directCount} 个`,
+                `实际使用 ${environment.databaseBindingSummary.effectiveCount} 个`,
+                environment.databaseBindingSummary.inheritedCount > 0
+                  ? `继承 ${environment.databaseBindingSummary.inheritedCount} 个`
+                  : null,
+                blockingCount > 0 ? `阻塞 ${blockingCount}` : null,
+                pendingCount > 0 ? `待迁移 ${pendingCount}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </div>
+            {environment.databases
+              .filter((database) =>
+                [
+                  'pending_migrations',
+                  'aligned_untracked',
+                  'drifted',
+                  'unmanaged',
+                  'blocked',
+                ].includes(database.schemaState?.status ?? 'unmanaged')
+              )
+              .map((database) => (
+                <div key={database.id} className="rounded-2xl bg-background/80 px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="text-sm font-medium text-foreground">{database.name}</div>
                     <Badge variant="secondary">{database.type}</Badge>
@@ -1234,42 +1152,41 @@ function EnvironmentDetailsPanel({
                     >
                       {database.schemaState?.statusLabel ?? '未纳管'}
                     </Badge>
-                    {database.latestRepairPlan ? (
-                      <Badge variant="outline">{database.latestRepairPlan.status}</Badge>
-                    ) : null}
                   </div>
-                  <div className="mt-2 text-xs text-muted-foreground">
-                    {database.schemaState?.summary ?? '尚未识别 schema 状态'}
-                  </div>
+                  {database.schemaState?.summary ? (
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      {database.schemaState.summary}
+                    </div>
+                  ) : null}
                 </div>
               ))}
-            </div>
-          </details>
-        )}
+            {blockingCount === 0 && pendingCount === 0 ? (
+              <div className="text-sm text-muted-foreground">当前没有需要处理的数据库问题。</div>
+            ) : null}
+          </div>
+        </details>
+      ) : null}
 
-        {environment.domains.length > 0 && (
-          <details>
-            <summary className="cursor-pointer list-none text-sm text-muted-foreground">
-              域名
-            </summary>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {environment.domains.map((domain) => (
-                <a
-                  key={domain.id}
-                  href={`https://${domain.hostname}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1.5 text-xs text-foreground shadow-[0_1px_0_rgba(255,255,255,0.72)_inset,0_6px_16px_rgba(55,53,47,0.03)]"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span>{domain.hostname}</span>
-                  {domain.service?.name && <Badge variant="secondary">{domain.service.name}</Badge>}
-                </a>
-              ))}
-            </div>
-          </details>
-        )}
-      </div>
+      {environment.domains.length > 0 ? (
+        <div className="space-y-2">
+          <div className="text-sm text-muted-foreground">域名</div>
+          <div className="flex flex-wrap gap-2">
+            {environment.domains.map((domain) => (
+              <a
+                key={domain.id}
+                href={`https://${domain.hostname}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1.5 text-xs text-foreground shadow-[0_1px_0_rgba(255,255,255,0.72)_inset,0_6px_16px_rgba(55,53,47,0.03)]"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>{domain.hostname}</span>
+                {domain.service?.name && <Badge variant="secondary">{domain.service.name}</Badge>}
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1288,18 +1205,12 @@ function EnvironmentExpandedContent({
   ) => void;
 }) {
   return (
-    <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
-      <div className="space-y-4">
-        <EnvironmentRuntimePanel projectId={projectId} environment={environment} />
-        <EnvironmentRecentActivityPanel items={environment.recentActivity} />
-      </div>
-      <EnvironmentDetailsPanel
-        projectId={projectId}
-        environment={environment}
-        savingStrategy={savingStrategy}
-        onStrategyChange={onStrategyChange}
-      />
-    </div>
+    <EnvironmentWorkspacePanel
+      projectId={projectId}
+      environment={environment}
+      savingStrategy={savingStrategy}
+      onStrategyChange={onStrategyChange}
+    />
   );
 }
 
@@ -1307,6 +1218,7 @@ interface EnvironmentsPageClientProps {
   projectId: string;
   initialEnvId?: string | null;
   focusMode?: boolean;
+  initialCreateOpen?: boolean;
   initialData: {
     governance: {
       roleLabel: string;
@@ -1349,6 +1261,7 @@ export function EnvironmentsPageClient({
   projectId,
   initialEnvId,
   focusMode = false,
+  initialCreateOpen = false,
   initialData,
 }: EnvironmentsPageClientProps) {
   const defaultExpandedEnvId =
@@ -1367,7 +1280,7 @@ export function EnvironmentsPageClient({
   const [promotionFlows, setPromotionFlows] = useState<PromotionFlowInput[]>(
     initialData.deliveryControl.promotionFlows.map(toEditablePromotionFlow)
   );
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(initialCreateOpen);
   const [dialogLoading, setDialogLoading] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -1584,15 +1497,16 @@ export function EnvironmentsPageClient({
                 <Link href={`/projects/${projectId}`}>项目</Link>
               </Button>
             ) : null}
-            {!focusMode ? (
-              <Button
-                onClick={() => setDialogOpen(true)}
-                disabled={!governance.createPreview.allowed}
-              >
-                <Plus className="h-4 w-4" />
-                启动预览环境
-              </Button>
-            ) : null}
+            <Button
+              onClick={() => setDialogOpen(true)}
+              disabled={!governance.createPreview.allowed}
+              title={
+                !governance.createPreview.allowed ? governance.createPreview.summary : undefined
+              }
+            >
+              <Plus className="h-4 w-4" />
+              启动预览环境
+            </Button>
           </div>
         }
       />
@@ -1637,19 +1551,14 @@ export function EnvironmentsPageClient({
       ) : (
         <div className="space-y-6">
           {focusMode && focusedEnvironment ? (
-            <section className="space-y-3">
-              <div className="text-sm font-semibold">当前环境</div>
-              <div className="console-panel overflow-hidden">
-                <div className="px-5 py-4">
-                  <EnvironmentExpandedContent
-                    projectId={projectId}
-                    environment={focusedEnvironment}
-                    savingStrategy={savingStrategyId === focusedEnvironment.id}
-                    onStrategyChange={(value) => handleStrategyChange(focusedEnvironment.id, value)}
-                  />
-                </div>
-              </div>
-            </section>
+            <div className="console-panel overflow-hidden px-5 py-4">
+              <EnvironmentExpandedContent
+                projectId={projectId}
+                environment={focusedEnvironment}
+                savingStrategy={savingStrategyId === focusedEnvironment.id}
+                onStrategyChange={(value) => handleStrategyChange(focusedEnvironment.id, value)}
+              />
+            </div>
           ) : (
             <>
               <section className="space-y-3">
