@@ -1,3 +1,4 @@
+import "@juanie/ui/styles";
 import { createPinia } from "pinia";
 import { createApp } from "vue";
 
@@ -6,9 +7,6 @@ import App from "./App.vue";
 
 // 路由配置
 import router from "./router";
-
-// 样式
-import "@juanie/ui";
 
 // 创建应用实例
 const app = createApp(App);

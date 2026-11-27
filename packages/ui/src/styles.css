@@ -1,210 +1,115 @@
+@import "tailwindcss";
+
+/* 基础令牌（Tailwind v4 官方推荐：@theme） */
+@theme {
+  --color-background: oklch(98% 0 0);
+  --color-foreground: oklch(20% 0 0);
+
+  --color-muted: oklch(96% 0.01 0);
+  --color-card: var(--color-background);
+  --color-border: oklch(89% 0.01 0);
+  --color-input: var(--color-background);
+  --color-ring: var(--color-primary);
+
+  --color-primary: oklch(65% 0.12 260);
+  --color-primary-foreground: oklch(100% 0 0);
+
+  --color-secondary: oklch(92% 0.03 260);
+  --color-secondary-foreground: oklch(28% 0.04 260);
+
+  --color-accent: oklch(92% 0.03 260);
+  --color-accent-foreground: oklch(20% 0.04 260);
+
+  --color-destructive: oklch(62% 0.12 25);
+  --color-destructive-foreground: oklch(98% 0 0);
+
+  --radius: 0.5rem;
+}
+
+/* 基础背景与前景 */
 :root {
-  /* 基础语义变量（OKLCH 推荐） */
-  --background: oklch(98% 0 0);
-  --foreground: oklch(22% 0 0);
-  --card: oklch(100% 0 0);
-  --card-foreground: oklch(22% 0 0);
-  --popover: oklch(100% 0 0);
-  --popover-foreground: oklch(22% 0 0);
-  --primary: oklch(65% 0.12 240);
-  --primary-foreground: oklch(98% 0 0);
-  --secondary: oklch(97% 0 0);
-  --secondary-foreground: oklch(22% 0 0);
-  --muted: oklch(94% 0.02 0);
-  --muted-foreground: oklch(55% 0.02 0);
-  --accent: oklch(72% 0.14 30);
-  --accent-foreground: oklch(98% 0 0);
-  --destructive: oklch(57.7% 0.245 27.3);
-  --destructive-foreground: oklch(98% 0 0);
-  --border: oklch(92% 0 0);
-  --input: oklch(92% 0 0);
-  --ring: oklch(70.8% 0 0);
-  --success: oklch(74% 0.12 145);
-  --success-foreground: oklch(15% 0.02 145);
-  --warning: oklch(84% 0.16 84);
-  --warning-foreground: oklch(28% 0.07 46);
-  --info: oklch(79% 0.14 230);
-  --info-foreground: oklch(20% 0.02 230);
-  --radius: 0.75rem;
-  --border-width: 1px;
-  --ring-offset: 2px;
-  --shadow-xs: 0 1px 2px color-mix(in oklab, var(--foreground) 12%, transparent);
-  --shadow-sm: 0 1px 2px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1px inset color-mix(in oklab, var(--foreground) 6%, transparent);
-  --shadow-md: 0 8px 16px color-mix(in oklab, var(--foreground) 12%, transparent);
-  --shadow-lg: 0 14px 28px color-mix(in oklab, var(--foreground) 16%, transparent);
+  color-scheme: light;
+  color: var(--color-foreground);
+  background-color: var(--color-background);
 }
 
-:root.dark {
-  --background: oklch(14.5% 0 0);
-  --foreground: oklch(98.5% 0 0);
-  --card: oklch(20.5% 0 0);
-  --card-foreground: oklch(98.5% 0 0);
-  --popover: oklch(26.9% 0 0);
-  --popover-foreground: oklch(98.5% 0 0);
-  --primary: oklch(92.2% 0 0);
-  --primary-foreground: oklch(20.5% 0 0);
-  --secondary: oklch(26.9% 0 0);
-  --secondary-foreground: oklch(98.5% 0 0);
-  --muted: oklch(26.9% 0 0);
-  --muted-foreground: oklch(70.8% 0 0);
-  --accent: oklch(37.1% 0 0);
-  --accent-foreground: oklch(98.5% 0 0);
-  --destructive: oklch(70.4% 0.191 22.2);
-  --destructive-foreground: oklch(98.5% 0 0);
-  --border: oklch(100% 0 0 / 10%);
-  --input: oklch(100% 0 0 / 15%);
-  --ring: oklch(55.6% 0 0);
-  --success: oklch(65% 0.12 145);
-  --success-foreground: oklch(98% 0 0);
-  --warning: oklch(41% 0.11 46);
-  --warning-foreground: oklch(99% 0.02 95);
-  --info: oklch(65% 0.14 230);
-  --info-foreground: oklch(98% 0 0);
+/* 暗色全局（在任一主题上叠加） */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --color-background: oklch(18% 0.02 264);
+  --color-foreground: oklch(94% 0.02 264);
+
+  --color-muted: oklch(25% 0.01 264);
+  --color-card: oklch(20% 0.02 264);
+  --color-border: oklch(32% 0.01 264);
+  --color-input: oklch(20% 0.02 264);
+
+  --color-secondary: oklch(32% 0.02 264);
+  --color-secondary-foreground: oklch(92% 0.02 264);
+
+  --color-accent: oklch(28% 0.02 264);
+  --color-accent-foreground: oklch(94% 0.02 264);
+
+  --color-destructive: oklch(52% 0.12 25);
+  --color-destructive-foreground: oklch(98% 0 0);
 }
 
-/* 主题：shadcn-vue 官方 Slate（与语义命名对齐） */
+/* 主题：Slate */
 :root[data-theme="slate"] {
-  --background: oklch(100% 0 0);
-  --foreground: oklch(14.5% 0 0);
-  --primary: oklch(20.5% 0 0);
-  --primary-foreground: oklch(98.5% 0 0);
-  --secondary: oklch(97% 0 0);
-  --secondary-foreground: oklch(20.5% 0 0);
-  --muted: oklch(97% 0 0);
-  --muted-foreground: oklch(55.6% 0 0);
-  --accent: oklch(97% 0 0);
-  --accent-foreground: oklch(20.5% 0 0);
-  --border: oklch(92.2% 0 0);
+  --color-primary: oklch(62% 0.09 248);
+  --color-secondary: oklch(92% 0.02 248);
+  --color-accent: oklch(92% 0.02 248);
 }
-:root.dark[data-theme="slate"] {
-  --background: oklch(14.5% 0 0);
-  --foreground: oklch(98.5% 0 0);
-  --primary: oklch(92.2% 0 0);
-  --primary-foreground: oklch(20.5% 0 0);
-  --secondary: oklch(26.9% 0 0);
-  --secondary-foreground: oklch(98.5% 0 0);
-  --muted: oklch(26.9% 0 0);
-  --muted-foreground: oklch(70.8% 0 0);
-  --accent: oklch(37.1% 0 0);
-  --accent-foreground: oklch(98.5% 0 0);
-  --border: oklch(100% 0 0 / 10%);
+:root[data-theme="slate"][data-mode="dark"] {
+  --color-primary: oklch(72% 0.09 248);
+  --color-secondary: oklch(32% 0.02 248);
+  --color-accent: oklch(28% 0.02 248);
 }
 
-/* 主题：Notion（中性灰阶，内容导向） */
+/* 主题：Notion（偏中性纸感） */
 :root[data-theme="notion"] {
-  --background: oklch(99% 0 0);
-  --foreground: oklch(20% 0 0);
-  --primary: oklch(30% 0 0);
-  --primary-foreground: oklch(99% 0 0);
-  --secondary: oklch(96% 0 0);
-  --secondary-foreground: oklch(25% 0 0);
-  --accent: oklch(92% 0.02 250);
-  --accent-foreground: oklch(20% 0 0);
-  --muted: oklch(96% 0 0);
-  --muted-foreground: oklch(50% 0 0);
-  --border: oklch(92% 0 0);
+  --color-background: oklch(98% 0.01 95);
+  --color-foreground: oklch(29% 0.03 244);
+  --color-primary: oklch(62% 0.08 180); /* 温和绿，便于强调 */
+  --color-secondary: oklch(95% 0.01 95);
+  --color-accent: oklch(95% 0.02 95);
+  --color-border: oklch(89% 0.01 95);
 }
-:root.dark[data-theme="notion"] {
-  --background: oklch(16% 0 0);
-  --foreground: oklch(98% 0 0);
-  --primary: oklch(92% 0 0);
-  --primary-foreground: oklch(20% 0 0);
-  --secondary: oklch(26% 0 0);
-  --secondary-foreground: oklch(98% 0 0);
-  --accent: oklch(35% 0.02 250);
-  --accent-foreground: oklch(98% 0 0);
-  --muted: oklch(26% 0 0);
-  --muted-foreground: oklch(70% 0 0);
-  --border: oklch(100% 0 0 / 10%);
+:root[data-theme="notion"][data-mode="dark"] {
+  --color-background: oklch(16% 0.01 95);
+  --color-foreground: oklch(92% 0.02 244);
+  --color-primary: oklch(70% 0.08 180);
+  --color-secondary: oklch(25% 0.01 95);
+  --color-accent: oklch(28% 0.02 95);
+  --color-border: oklch(32% 0.01 95);
 }
 
-/* 主题：Bilibili（品牌粉 #FB7299 近似） */
+/* 主题：Bilibili（品牌蓝） */
 :root[data-theme="bilibili"] {
-  --background: oklch(99% 0 0);
-  --foreground: oklch(18% 0 0);
-  /* 近似 OKLCH 转换（可通过颜色选择器再精调） */
-  --primary: oklch(78% 0.18 345);
-  --primary-foreground: oklch(10% 0.02 345);
-  --accent: oklch(85% 0.11 350);
-  --accent-foreground: oklch(10% 0.02 350);
-  --secondary: oklch(96% 0.02 0);
-  --secondary-foreground: oklch(18% 0 0);
-  --muted: oklch(96% 0 0);
-  --muted-foreground: oklch(50% 0 0);
-  --border: oklch(92% 0 0);
+  /* 使用官方推荐的 OKLCH from 语法，避免无效写法 */
+  --color-primary: oklch(from #00A1D6 l calc(c * 0.9) h);
+  --color-secondary: oklch(from #00A1D6 l calc(c * 0.15) h);
+  --color-accent: oklch(from #00A1D6 l calc(c * 0.25) h);
 }
-:root.dark[data-theme="bilibili"] {
-  --background: oklch(16% 0 0);
-  --foreground: oklch(98% 0 0);
-  --primary: oklch(72% 0.20 345);
-  --primary-foreground: oklch(98% 0 0);
-  --accent: oklch(60% 0.16 350);
-  --accent-foreground: oklch(98% 0 0);
-  --secondary: oklch(28% 0.02 0);
-  --secondary-foreground: oklch(98% 0 0);
-  --muted: oklch(26% 0 0);
-  --muted-foreground: oklch(70% 0 0);
-  --border: oklch(100% 0 0 / 10%);
+:root[data-theme="bilibili"][data-mode="dark"] {
+  --color-primary: oklch(from #00A1D6 calc(l + 0.1) c h);
+  --color-secondary: oklch(from #00A1D6 calc(l - 0.2) calc(c * 0.15) h);
+  --color-accent: oklch(from #00A1D6 calc(l - 0.15) calc(c * 0.25) h);
 }
 
-/* 语义类（示例，保持精简） */
-.bg-background { background: var(--background); }
-.text-foreground { color: var(--foreground); }
-.bg-card { background: var(--card); }
-.text-card-foreground { color: var(--card-foreground); }
-.bg-primary { background: var(--primary); }
-.text-primary-foreground { color: var(--primary-foreground); }
-.bg-secondary { background: var(--secondary); }
-.text-secondary-foreground { color: var(--secondary-foreground); }
-.bg-accent { background: var(--accent); }
-.text-accent-foreground { color: var(--accent-foreground); }
-.bg-muted { background: var(--muted); }
-.text-muted-foreground { color: var(--muted-foreground); }
-.border-border { border-color: var(--border); }
-.bg-success { background: var(--success); }
-.text-success-foreground { color: var(--success-foreground); }
-.bg-warning { background: var(--warning); }
-.text-warning-foreground { color: var(--warning-foreground); }
-.bg-info { background: var(--info); }
-.text-info-foreground { color: var(--info-foreground); }
-.bg-destructive { background: var(--destructive); }
-.text-destructive-foreground { color: var(--destructive-foreground); }
-
-/* 组件与语义类 */
-.card { background: var(--card); color: var(--card-foreground); border: var(--border-width) solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-.btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius: calc(var(--radius) - 2px); padding:.5rem .875rem; font-weight:500; border: var(--border-width) solid transparent; transition: box-shadow .2s ease, transform .08s ease, background .2s ease; }
-.btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--primary); color: var(--primary-foreground); }
-.btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
-.btn-accent { background: var(--accent); color: var(--accent-foreground); }
-.btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
-.btn-outline { background: transparent; color: var(--foreground); border-color: var(--border); }
-.btn-ghost { background: color-mix(in oklab, var(--background) 92%, var(--foreground) 8%); color: var(--foreground); }
-
-.input, .select, .textarea { width: 100%; background: var(--background); color: var(--foreground); border: var(--border-width) solid var(--input); border-radius: calc(var(--radius) - 2px); padding:.5rem .75rem; outline: none; transition: box-shadow .15s ease, border-color .15s ease; }
-.input:focus, .select:focus, .textarea:focus { border-color: var(--ring); box-shadow: 0 0 0 calc(var(--ring-offset) + 1px) color-mix(in oklab, var(--primary) 35%, transparent); }
-.input[disabled], .select[disabled], .textarea[disabled] { opacity:.6; cursor:not-allowed; }
-
-.checkbox, .radio { width: 1rem; height: 1rem; display:inline-block; border: var(--border-width) solid var(--input); border-radius: .25rem; background: var(--background); }
-.switch { position:relative; width:2.5rem; height:1.25rem; background: var(--muted); border-radius:999px; }
-.switch::after { content:""; position:absolute; inset:.125rem auto .125rem .125rem; width:1rem; border-radius:999px; background: var(--background); box-shadow: var(--shadow-xs); transition: transform .15s ease; }
-.switch[data-checked="true"] { background: var(--primary); }
-.switch[data-checked="true"]::after { transform: translateX(1.25rem); }
-
-/* 阴影与环形态 */
-.shadow-xs { box-shadow: var(--shadow-xs); }
-.shadow-sm { box-shadow: var(--shadow-sm); }
-.shadow-md { box-shadow: var(--shadow-md); }
-.shadow-lg { box-shadow: var(--shadow-lg); }
-.border-input { border-color: var(--input); }
-.ring { box-shadow: 0 0 0 calc(var(--ring-offset) + 1px) var(--ring); }
-
-/* 状态边框与文本（补充） */
-.text-success { color: var(--success); }
-.text-warning { color: var(--warning); }
-.text-info { color: var(--info); }
-.text-destructive { color: var(--destructive); }
-.border-success { border-color: var(--success); }
-.border-warning { border-color: var(--warning); }
-.border-info { border-color: var(--info); }
-.border-destructive { border-color: var(--destructive); }
+/* 组件基线举例（可选）：按钮使用令牌，保证主题一致性） */
+.button {
+  border-radius: var(--radius);
+}
+.button-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.button-secondary {
+  background: var(--color-secondary);
+  color: var(--color-secondary-foreground);
+}
+.button-accent {
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
